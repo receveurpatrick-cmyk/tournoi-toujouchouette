@@ -1,0 +1,98 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import HexCard from './HexCard.astro';
+import { event, DAY_ORDER } from '../data/event';
+import { formatDays, seatInfo, type Tournament } from '../lib/tournaments';
+import { ui, routes, LANGS, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  tournament: Tournament;
+  prev: Tournament;
+  next: Tournament;
+}
+
+const { lang, tournament, prev, next } = Astro.props;
+const t = ui[lang];
+const tt = t.tournament;
+const { title, tagline, color, days, openAccess, registrationUrl } = tournament.data;
+const { Content } = await render(tournament.body);
+const seats = seatInfo(tournament, lang);
+const dayLabel = formatDays(days, lang);
+const dayDates = DAY_ORDER.filter(d => days.includes(d)).map(d => t.days[d].date);
+const alternates = Object.fromEntries(LANGS.map(l => [l, routes.tournament(l, tournament.id)])) as Record<Lang, string>;
+---
+
+<Base
+  page="tournament"
+  lang={lang}
+  alternates={alternates}
+  title={`${title} · ${t.eventName} ${t.organizerShort}`}
+  description={tt.description(title, dayLabel)}
+>
+  <section class="overview-view tournament-view" style={`--zone-color:${color}`}>
+    <div class="info-panel">
+      <section class="info-section hero">
+        <a class="back-button" href={`${routes.home(lang)}#tournois`}><span aria-hidden="true">←</span> {tt.allTournaments}</a>
+        <p class="eyebrow">{openAccess ? tt.openArea : tt.tournament} · {dayLabel}</p>
+        <h1>{title}</h1>
+        {tagline && <p class="overview-intro">{tagline}</p>}
+
+        <div class="fact-grid">
+          <div class="fact-card">
+            <span class="fact-icon" aria-hidden="true">📅</span>
+            <span>
+              <small>{tt.dates}</small>
+              <strong>{dayLabel}</strong>
+              <span>{dayDates.join(', ')} {event.year}</span>
+            </span>
+          </div>
+          <div class="fact-card">
+            <span class="fact-icon" aria-hidden="true">🪑</span>
+            <span>
+              <small>{tt.seats}</small>
+              <strong>{openAccess ? t.seats.openShort : seats.full ? t.seats.full : tt.seatsFree(seats.free)}</strong>
+              <span>{openAccess ? tt.seatsApprox(seats.total) : tt.seatsTotal(seats.total)}</span>
+              {
+                !openAccess && (
+                  <span class="seat-track" aria-hidden="true">
+                    <i style={`width:${seats.percentTaken}%`} />
+                  </span>
+                )
+              }
+            </span>
+          </div>
+        </div>
+
+        {
+          registrationUrl && !seats.full && (
+            <a class="button primary" href={registrationUrl} target="_blank" rel="noopener">
+              {tt.register} <span aria-hidden="true">→</span>
+            </a>
+          )
+        }
+      </section>
+
+      <section class="info-section prose" lang={tournament.fallback ? 'fr' : undefined}>
+        {tournament.fallback && <p class="tbd" lang={lang}>{tt.notTranslated}</p>}
+        <Content />
+      </section>
+
+      <nav class="tournament-pager" aria-label={tt.others}>
+        <a href={routes.tournament(lang, prev.id)} style={`--zone-color:${prev.data.color}`}>
+          <small>{tt.prev}</small>
+          <strong>{prev.data.title}</strong>
+        </a>
+        <a href={routes.tournament(lang, next.id)} style={`--zone-color:${next.data.color}`}>
+          <small>{tt.next}</small>
+          <strong>{next.data.title}</strong>
+        </a>
+      </nav>
+    </div>
+
+    <div class="tournament-hex">
+      <HexCard tournament={tournament} lang={lang} standalone />
+    </div>
+  </section>
+</Base>

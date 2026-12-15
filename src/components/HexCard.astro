@@ -1,0 +1,40 @@
+---
+import { formatDays, seatInfo, type Tournament } from '../lib/tournaments';
+import { ui, url, routes, type Lang } from '../i18n/ui';
+
+interface Props {
+  tournament: Tournament;
+  lang: Lang;
+  x?: number;
+  y?: number;
+  /** Render as a standalone (non-positioned) hex, e.g. on the tournament page. */
+  standalone?: boolean;
+}
+
+const { tournament, lang, x = 50, y = 50, standalone = false } = Astro.props;
+const { title, color, icon, image, days, openAccess } = tournament.data;
+const seats = seatInfo(tournament, lang);
+const dayLabel = formatDays(days, lang);
+const Tag = standalone ? 'div' : 'a';
+---
+
+<Tag
+  class:list={['zone-card', { 'has-art': image, standalone, full: seats.full }]}
+  href={standalone ? undefined : routes.tournament(lang, tournament.id)}
+  style={`--x:${x}; --y:${y}; --zone-color:${color};${image ? ` --zone-image:url("${url(image)}");` : ''}`}
+  aria-label={standalone ? undefined : `${title} — ${dayLabel} — ${seats.label}`}
+>
+  <span class="zone-card-copy">
+    <span class="zone-icon" aria-hidden="true">{icon}</span>
+    <strong>{title}</strong>
+    <small class="zone-seats">{seats.full ? ui[lang].seats.full : seats.label}</small>
+    <span class="zone-days">{dayLabel}</span>
+    {
+      !openAccess && (
+        <span class="zone-progress-track" aria-hidden="true">
+          <i style={`width:${seats.percentTaken}%`} />
+        </span>
+      )
+    }
+  </span>
+</Tag>

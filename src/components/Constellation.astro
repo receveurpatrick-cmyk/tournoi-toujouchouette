@@ -1,0 +1,55 @@
+---
+import HexCard from './HexCard.astro';
+import type { Tournament } from '../lib/tournaments';
+import { ui, type Lang } from '../i18n/ui';
+
+interface Props {
+  tournaments: Tournament[];
+  lang: Lang;
+}
+const { tournaments, lang } = Astro.props;
+
+// Hex slots of the honeycomb (percent of the 760×690 map). The 7th slot is the centre.
+const SLOTS = [
+  { x: 50, y: 13 },
+  { x: 77.5, y: 31 },
+  { x: 77.5, y: 67 },
+  { x: 50, y: 85 },
+  { x: 22.5, y: 67 },
+  { x: 22.5, y: 31 },
+  { x: 50, y: 49 },
+];
+const placed = tournaments.slice(0, SLOTS.length);
+---
+
+<div class="zone-constellation" aria-label={ui[lang].mapLabel}>
+  <div class="constellation-tilt">
+    <svg class="constellation-lines" viewBox="0 0 760 690" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <path
+        d="M380 338 L380 90 M380 338 L589 214 M380 338 L589 462 M380 338 L380 587 M380 338 L171 462 M380 338 L171 214 M380 90 L589 214 M589 214 L589 462 M589 462 L380 587 M380 587 L171 462 M171 462 L171 214 M171 214 L380 90"
+      ></path>
+    </svg>
+    {placed.map((t, i) => <HexCard tournament={t} lang={lang} x={SLOTS[i].x} y={SLOTS[i].y} />)}
+  </div>
+</div>
+
+<script>
+  // Subtle 3D tilt following the pointer, as on the reference map.
+  const root = document.querySelector<HTMLElement>('.zone-constellation');
+  if (root && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const reset = () => {
+      root.style.setProperty('--tilt-x', '0deg');
+      root.style.setProperty('--tilt-y', '0deg');
+    };
+    root.addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch') return;
+      const b = root.getBoundingClientRect();
+      const h = (e.clientX - b.left) / b.width - 0.5;
+      const v = (e.clientY - b.top) / b.height - 0.5;
+      root.style.setProperty('--tilt-x', `${-v * 4}deg`);
+      root.style.setProperty('--tilt-y', `${h * 5}deg`);
+    });
+    root.addEventListener('pointerleave', reset);
+    reset();
+  }
+</script>

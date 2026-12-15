@@ -1,0 +1,82 @@
+---
+import { event, SECTION_IDS } from '../data/event';
+import { ui, url, routes, LANGS, type Lang } from '../i18n/ui';
+
+interface Props {
+  page: 'home' | 'tournament';
+  lang: Lang;
+  alternates: Record<Lang, string>;
+}
+const { page, lang, alternates } = Astro.props;
+const t = ui[lang];
+// On the home page, links are plain in-page anchors (they scroll the left panel).
+// Elsewhere, they bring the visitor back to the home page at the right section.
+const href = (id: string) => (page === 'home' ? `#${id}` : `${routes.home(lang)}#${id}`);
+---
+
+<header class="app-bar">
+  <a class="brand" href={routes.home(lang)} aria-label={t.nav.home}>
+    <img class="brand-logo" src={url(event.logo)} alt="" aria-hidden="true" />
+    <span class="brand-copy">
+      <strong>{t.organizerShort}</strong>
+      <small>{t.eventName} · {t.startLabel} – {t.endLabel} {event.year}</small>
+    </span>
+  </a>
+
+  <nav id="site-nav" class="app-actions" aria-label={t.nav.sections}>
+    {
+      SECTION_IDS.map(id => (
+        <a href={href(id)} data-section={id}>
+          {t.sections[id]}
+        </a>
+      ))
+    }
+  </nav>
+
+  <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+    <svg class="app-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+    <span>{t.nav.menu}</span>
+  </button>
+
+  <nav class="lang-switch" aria-label={t.nav.language}>
+    {
+      LANGS.map(l => (
+        <a
+          href={alternates[l]}
+          hreflang={l}
+          lang={l}
+          title={ui[l].langName}
+          aria-current={l === lang ? 'true' : undefined}
+          data-lang-link
+        >
+          {l.toUpperCase()}
+        </a>
+      ))
+    }
+  </nav>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
+  const nav = document.getElementById('site-nav');
+  if (toggle && nav) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      nav.classList.toggle('open', open);
+    };
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+    nav.addEventListener('click', e => {
+      if ((e.target as HTMLElement).closest('a')) setOpen(false);
+    });
+    document.addEventListener('keydown', e => e.key === 'Escape' && setOpen(false));
+  }
+
+  // Keep the current section when switching language (section ids are the same in both languages).
+  document.querySelectorAll<HTMLAnchorElement>('[data-lang-link]').forEach(a => {
+    a.addEventListener('click', () => {
+      const current = document.querySelector<HTMLAnchorElement>('#site-nav a[aria-current]')?.dataset.section;
+      if (!document.body.classList.contains('page-home')) return;
+      a.href = a.href.split('#')[0] + (current && current !== 'accueil' ? `#${current}` : '');
+    });
+  });
+</script>

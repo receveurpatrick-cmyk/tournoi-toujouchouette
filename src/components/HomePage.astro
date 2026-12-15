@@ -1,0 +1,241 @@
+---
+import Base from '../layouts/Base.astro';
+import Constellation from './Constellation.astro';
+import { event, DAY_ORDER } from '../data/event';
+import { getTournaments, formatDays, seatInfo } from '../lib/tournaments';
+import { ui, routes, LANGS, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+const h = t.home;
+
+const tournaments = await getTournaments(lang);
+const totalSeats = tournaments.filter(x => !x.data.openAccess).reduce((n, x) => n + x.data.seats, 0);
+const programme = DAY_ORDER.map(day => ({
+  day,
+  ...t.days[day],
+  hours: day === 'ven' ? h.hoursFrom(t.startTime) : day === 'dim' ? h.hoursUntil(t.endTime) : h.hoursAllDay,
+  items: tournaments.filter(x => x.data.days.includes(day)),
+}));
+const embedSrc = `https://www.google.com/maps?q=${encodeURIComponent(event.venue.embedQuery)}&hl=${lang}&output=embed`;
+const alternates = Object.fromEntries(LANGS.map(l => [l, routes.home(l)])) as Record<Lang, string>;
+---
+
+<Base page="home" lang={lang} alternates={alternates}>
+  <section class="overview-view">
+    <div class="overview-space" aria-hidden="true">
+      <span class="overview-planet overview-planet-one"></span>
+      <span class="overview-planet overview-planet-two"></span>
+      <span class="overview-planet overview-planet-three"></span>
+    </div>
+
+    <div class="info-panel" id="info-panel" tabindex="-1">
+      <!-- Accueil / callout -->
+      <section id="accueil" class="info-section hero">
+        <p class="eyebrow">{h.eyebrow}</p>
+        <h1>{t.eventName} {event.year}</h1>
+        <p class="overview-intro">{h.intro}</p>
+
+        <div class="fact-grid">
+          <a class="fact-card" href="#infos">
+            <span class="fact-icon" aria-hidden="true">📅</span>
+            <span>
+              <small>{h.factWhen}</small>
+              <strong>{t.startLabel} – {t.endLabel}</strong>
+              <span>{h.factWhenDetail}</span>
+            </span>
+          </a>
+          <a class="fact-card" href="#lieu">
+            <span class="fact-icon" aria-hidden="true">📍</span>
+            <span>
+              <small>{h.factWhere}</small>
+              <strong>{event.venue.city}</strong>
+              <span>{event.venue.name}, {h.factWhereDetail}</span>
+            </span>
+          </a>
+          <a class="fact-card" href="#tournois">
+            <span class="fact-icon" aria-hidden="true">🏆</span>
+            <span>
+              <small>{h.factTournaments}</small>
+              <strong>{h.factTournamentsTitle(tournaments.length)}</strong>
+              <span>{h.factTournamentsDetail(totalSeats)}</span>
+            </span>
+            <span class="fact-count">{tournaments.length}</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Infos pratiques -->
+      <section id="infos" class="info-section">
+        <p class="eyebrow">{t.sections.infos}</p>
+        <h2>{h.infosTitle}</h2>
+        <dl class="info-list">
+          <div><dt>{h.infoOpening}</dt><dd>{t.startLabel} {event.year}, {t.startTime}</dd></div>
+          <div><dt>{h.infoClosing}</dt><dd>{t.endLabel} {event.year}, {t.endTime}</dd></div>
+          <div><dt>{h.infoPlace}</dt><dd>{event.venue.name}, {event.venue.city}</dd></div>
+          <div><dt>{h.infoOnSite}</dt><dd>{h.infoOnSiteValue}</dd></div>
+        </dl>
+      </section>
+
+      <!-- Programme -->
+      <section id="programme" class="info-section">
+        <p class="eyebrow">{t.sections.programme}</p>
+        <h2>{h.programmeTitle}</h2>
+        <p class="muted">{h.programmeNote}</p>
+        <div class="programme">
+          {
+            programme.map(d => (
+              <div class="programme-day">
+                <div class="programme-head">
+                  <strong>{d.date}</strong>
+                  <span>{d.hours}</span>
+                </div>
+                <ul>
+                  {d.items.map(x => (
+                    <li style={`--zone-color:${x.data.color}`}>
+                      <a href={routes.tournament(lang, x.id)}>{x.data.title}</a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- Tournois -->
+      <section id="tournois" class="info-section">
+        <p class="eyebrow">{t.sections.tournois}</p>
+        <h2>{h.tournamentsTitle}</h2>
+        <p class="muted">{h.tournamentsNote}</p>
+        <ul class="tournament-list">
+          {
+            tournaments.map(x => {
+              const s = seatInfo(x, lang);
+              return (
+                <li>
+                  <a class="tournament-row" href={routes.tournament(lang, x.id)} style={`--zone-color:${x.data.color}`}>
+                    <span class="tournament-icon" aria-hidden="true">{x.data.icon}</span>
+                    <span class="tournament-copy">
+                      <strong>{x.data.title}</strong>
+                      <span>{formatDays(x.data.days, lang)}</span>
+                    </span>
+                    <span class:list={['tournament-seats', { full: s.full }]}>
+                      {x.data.openAccess ? t.seats.openShort : s.full ? t.seats.full : `${s.free} / ${s.total}`}
+                    </span>
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </section>
+
+      <!-- Lieu -->
+      <section id="lieu" class="info-section">
+        <p class="eyebrow">{t.sections.lieu}</p>
+        <h2>{h.placeTitle}</h2>
+        <address class="address">
+          <strong>{event.venue.name}</strong>
+          {event.venue.building}<br />
+          {event.venue.street}<br />
+          {event.venue.city}
+        </address>
+        <p>{h.placeText}</p>
+        <div class="map-embed">
+          <iframe
+            src={embedSrc}
+            title={`${h.mapTitle} – ${event.venue.name}`}
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+        <a class="button" href={event.venue.mapUrl} target="_blank" rel="noopener">
+          {h.openMaps} <span aria-hidden="true">↗</span>
+        </a>
+      </section>
+
+      <!-- Exposants -->
+      <section id="exposants" class="info-section">
+        <p class="eyebrow">{h.exhibitorsEyebrow}</p>
+        <h2>{h.exhibitorsTitle}</h2>
+        <p>{h.exhibitorsText}</p>
+        <p class="tbd">{h.exhibitorsTbd}</p>
+      </section>
+
+      <!-- Restauration -->
+      <section id="restauration" class="info-section">
+        <p class="eyebrow">{t.sections.restauration}</p>
+        <h2>{h.foodTitle}</h2>
+        <p>{h.foodText}</p>
+        <p class="tbd">{h.foodTbd}</p>
+      </section>
+
+      <!-- Inscription -->
+      <section id="inscription" class="info-section">
+        <p class="eyebrow">{t.sections.inscription}</p>
+        <h2>{h.registrationTitle}</h2>
+        <p>{h.registrationText}</p>
+        <p class="tbd">{h.registrationTbd}</p>
+      </section>
+
+      <!-- Contact -->
+      <section id="contact" class="info-section">
+        <p class="eyebrow">{t.sections.contact}</p>
+        <h2>{h.contactTitle}</h2>
+        <p>
+          {h.contactText} <a href={event.organizerUrl} target="_blank" rel="noopener">{t.organizer}</a>.
+        </p>
+        {
+          event.contact.email ? (
+            <a class="button" href={`mailto:${event.contact.email}`}>
+              {event.contact.email}
+            </a>
+          ) : (
+            <p class="tbd">{h.contactTbd}</p>
+          )
+        }
+        <a class="button" href={event.organizerUrl} target="_blank" rel="noopener">
+          ludotoujouchouette.ch <span aria-hidden="true">↗</span>
+        </a>
+      </section>
+
+      <footer class="info-footer">© {event.year} {t.organizer}</footer>
+    </div>
+
+    <Constellation tournaments={tournaments} lang={lang} />
+  </section>
+</Base>
+
+<script>
+  // Highlight the menu entry of the section currently visible in the left panel.
+  const links = new Map(
+    [...document.querySelectorAll<HTMLAnchorElement>('#site-nav a[data-section]')].map(a => [a.dataset.section, a]),
+  );
+  const panel = document.getElementById('info-panel');
+  // On small screens the panel is `display: contents` and the whole page scrolls instead.
+  const scrollsInternally = () => !!panel && getComputedStyle(panel).display !== 'contents';
+  const sectionsEls = [...document.querySelectorAll<HTMLElement>('.info-section')];
+
+  const update = () => {
+    const internal = scrollsInternally();
+    const rootTop = internal && panel ? panel.getBoundingClientRect().top : 0;
+    const threshold = rootTop + 120;
+    let current = sectionsEls[0]?.id;
+    for (const s of sectionsEls) if (s.getBoundingClientRect().top <= threshold) current = s.id;
+    // Reaching the bottom of the panel activates the last section.
+    const atEnd =
+      internal && panel
+        ? panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 4
+        : innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+    if (atEnd) current = sectionsEls[sectionsEls.length - 1]?.id;
+    links.forEach((a, id) => a.toggleAttribute('aria-current', id === current));
+  };
+
+  panel?.addEventListener('scroll', update, { passive: true });
+  addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', update);
+  update();
+</script>

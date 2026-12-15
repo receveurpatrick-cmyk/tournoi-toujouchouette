@@ -1,0 +1,52 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import { ui, url, LANGS, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  /** URL of this same page in every language (for the switcher and hreflang). */
+  alternates: Record<Lang, string>;
+  title?: string;
+  description?: string;
+  page?: 'home' | 'tournament';
+}
+
+const t = ui[Astro.props.lang];
+const {
+  lang,
+  alternates,
+  title = `${t.eventName} · ${t.organizer}`,
+  description = t.home.description,
+  page = 'home',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang={t.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#071923" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={lang === 'fr' ? 'fr_CH' : 'en_GB'} />
+    {LANGS.map(l => <link rel="alternate" hreflang={l} href={alternates[l]} />)}
+    <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+    <title>{title}</title>
+  </head>
+  <body class={`page-${page}`}>
+    <canvas id="starfield" aria-hidden="true"></canvas>
+    <Header page={page} lang={lang} alternates={alternates} />
+    <main id="app">
+      <slot />
+    </main>
+    <script>
+      import { createStarfield } from '../scripts/starfield';
+      const canvas = document.getElementById('starfield');
+      if (canvas instanceof HTMLCanvasElement) createStarfield(canvas);
+    </script>
+  </body>
+</html>
