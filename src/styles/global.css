@@ -225,6 +225,19 @@ a.fact-card:hover, a.fact-card:focus-visible { background: linear-gradient(135de
   text-decoration: none;
 }
 .programme li a:hover { background: color-mix(in srgb, var(--zone-color) 25%, transparent); }
+.programme li a, .programme li .soon { align-items: baseline; display: inline-flex; gap: 6px; }
+.programme-price { color: var(--gold); font-size: 11px; font-weight: 800; }
+.programme li .soon {
+  border: 1px dashed rgba(159, 180, 189, 0.35);
+  border-radius: 999px;
+  color: var(--muted);
+  cursor: not-allowed;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.55;
+  padding: 3px 10px;
+}
+.programme li .soon .programme-price { color: inherit; font-weight: 600; }
 
 /* Tournament list */
 .tournament-list { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }
@@ -248,6 +261,10 @@ a.fact-card:hover, a.fact-card:focus-visible { background: linear-gradient(135de
 .tournament-copy span { color: var(--muted); font-size: 12px; }
 .tournament-seats { color: var(--zone-color); font-size: 13px; font-weight: 800; white-space: nowrap; }
 .tournament-seats.full { color: var(--danger); }
+.tournament-price { color: var(--gold); font-weight: 800; }
+.tournament-row.soon { border-left-color: rgba(159, 180, 189, 0.35); cursor: not-allowed; filter: grayscale(1); opacity: 0.5; }
+.tournament-row.soon:hover { background: rgba(255, 255, 255, 0.035); transform: none; }
+.tournament-row.soon .tournament-seats { color: var(--muted); font-weight: 700; }
 
 /* Venue */
 .address { font-style: normal; margin-bottom: 12px; }
@@ -368,6 +385,23 @@ a.fact-card:hover, a.fact-card:focus-visible { background: linear-gradient(135de
 .zone-card .zone-progress-track { background: rgba(255, 255, 255, 0.1); border-radius: 8px; display: block; height: 4px; margin: 7px auto 0; overflow: hidden; width: 60%; }
 .zone-card .zone-progress-track i { background: var(--zone-color); border-radius: inherit; display: block; height: 100%; }
 .zone-card.full .zone-seats { color: var(--danger); font-weight: 800; }
+.zone-card .zone-tags { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin-top: 6px; }
+.zone-card .zone-tags .zone-days { margin-top: 0; }
+.zone-card .zone-price {
+  background: color-mix(in srgb, var(--gold) 22%, rgba(4, 20, 28, 0.6));
+  border: 1px solid color-mix(in srgb, var(--gold) 70%, transparent);
+  border-radius: 999px;
+  color: #ffe08a;
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 850;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+/* Not ready yet: greyed out, no hover, no click */
+.zone-card.soon { cursor: not-allowed; filter: grayscale(1) brightness(0.62) drop-shadow(0 10px 11px rgba(0, 0, 0, 0.3)); opacity: 0.6; pointer-events: none; }
+.zone-card.soon .zone-seats { font-style: italic; }
 
 /* Hex with artwork (set `image:` in the tournament front-matter) */
 .zone-card.has-art::before { display: none; }
@@ -439,6 +473,9 @@ a.fact-card:hover, a.fact-card:focus-visible { background: linear-gradient(135de
 .tournament-view .eyebrow { color: color-mix(in srgb, var(--zone-color) 60%, white); }
 .tournament-view .fact-card { background: linear-gradient(135deg, color-mix(in srgb, var(--zone-color) 14%, transparent), rgba(4, 22, 31, 0.9)); border-color: color-mix(in srgb, var(--zone-color) 45%, transparent); }
 .tournament-view .fact-card small { color: color-mix(in srgb, var(--zone-color) 65%, white); }
+.tournament-view .fact-card.fact-price { background: linear-gradient(135deg, rgba(255, 199, 44, 0.2), rgba(4, 22, 31, 0.9)); border-color: rgba(255, 199, 44, 0.6); }
+.tournament-view .fact-card.fact-price small { color: var(--gold); }
+.tournament-view .fact-card.fact-price strong { color: #ffe08a; font-size: 22px; }
 .seat-track { background: rgba(255, 255, 255, 0.1); border-radius: 8px; display: block; height: 5px; margin-top: 8px !important; overflow: hidden; }
 .seat-track i { background: var(--zone-color); display: block; height: 100%; }
 .tournament-view .info-section.hero { min-height: auto; padding-top: 48px; }
@@ -462,6 +499,7 @@ a.fact-card:hover, a.fact-card:focus-visible { background: linear-gradient(135de
 .zone-card.standalone strong { font-size: clamp(22px, 2.4vw, 36px); }
 .zone-card.standalone .zone-seats { font-size: 14px; }
 .zone-card.standalone .zone-days { font-size: 12px; }
+.zone-card.standalone .zone-price { font-size: 12px; }
 
 /* ───────────── Responsive ───────────── */
 @media (min-width: 1600px) and (min-height: 850px) {
@@ -532,6 +570,8 @@ a.fact-card:hover, a.fact-card:focus-visible { background: linear-gradient(135de
   .zone-card strong { font-size: 11px; }
   .zone-card .zone-seats { font-size: 8.5px; margin-top: 3px; }
   .zone-card .zone-days { font-size: 7.5px; margin-top: 3px; padding: 1px 5px; }
+  .zone-card .zone-price { font-size: 7.5px; padding: 1px 5px; }
+  .zone-card .zone-tags { gap: 3px; margin-top: 3px; }
   .zone-card .zone-progress-track { display: none; }
   .info-list div { grid-template-columns: 1fr; gap: 2px; }
   .zone-card.standalone .zone-icon { font-size: 44px; }

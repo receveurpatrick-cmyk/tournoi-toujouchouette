@@ -38,6 +38,13 @@ const tournaments = defineCollection({
      * parallax 3D effect (e.g. /hexes/bloodbowl-figures.webp).
      */
     imageFront: z.string().optional(),
+    /** Entry fee in CHF, paid on site. 0 = free. Omit while not announced. */
+    price: z.number().nonnegative().optional(),
+    /**
+     * Set to false while the tournament is not ready: its hex and programme entries are
+     * greyed out and not clickable, and no page is generated.
+     */
+    ready: z.boolean().default(true),
     /** Optional external registration link. */
     registrationUrl: z.string().url().optional(),
   }),
