@@ -32,6 +32,12 @@ const tournaments = defineCollection({
     icon: z.string().default('🎲'),
     /** Optional hex artwork, path relative to /public (e.g. /hexes/bloodbowl.png). */
     image: z.string().optional(),
+    /**
+     * Optional foreground layer (figures…) drawn over the hex `image`, same width,
+     * bottom-aligned, taller so it can overflow above the hex. It pops out with a
+     * parallax 3D effect (e.g. /hexes/bloodbowl-figures.webp).
+     */
+    imageFront: z.string().optional(),
     /** Optional external registration link. */
     registrationUrl: z.string().url().optional(),
   }),

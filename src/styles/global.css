@@ -386,6 +386,39 @@ a.fact-card:hover, a.fact-card:focus-visible { background: linear-gradient(135de
 .zone-card.has-art strong { text-shadow: 0 2px 5px rgba(0, 0, 0, 0.75); }
 .zone-card.has-art .zone-seats { color: rgba(238, 248, 251, 0.85); margin-top: 3px; }
 
+/* Layered artwork (`image` + `imageFront`): hex field in the coloured frame + pop-out figures */
+.zone-card.has-layers { --px: 0; --py: 0; --lift: 0%; --pop: 1; align-items: flex-end; }
+.zone-card.has-layers::after { background: var(--zone-image) center / 100% 100% no-repeat; }
+.zone-card.has-layers:hover, .zone-card.has-layers:focus-visible { --lift: 3%; --pop: 1.03; }
+.zone-art-front {
+  bottom: 13px;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.45));
+  height: auto;
+  left: 5px;
+  pointer-events: none;
+  position: absolute;
+  transform: translate(calc(var(--px) * 1.8%), calc(var(--py) * 1.2% - var(--lift))) scale(var(--pop));
+  transform-origin: 50% 80%;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.3s ease;
+  width: calc(100% - 10px);
+  z-index: 0;
+}
+.zone-card.has-layers:hover .zone-art-front, .zone-card.has-layers:focus-visible .zone-art-front {
+  filter: drop-shadow(0 14px 10px rgba(0, 0, 0, 0.55));
+}
+.zone-card.has-layers .zone-card-copy {
+  backdrop-filter: blur(7px);
+  background: rgba(4, 20, 28, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  box-shadow: 0 7px 18px rgba(0, 0, 0, 0.3);
+  margin: 0 18% 2%;
+  padding: 6px 8px;
+}
+.zone-card.has-layers.standalone .zone-card-copy { margin: 0 24% 1%; }
+.zone-card.has-layers .zone-icon { display: none; }
+.zone-card.has-layers .zone-seats { color: rgba(238, 248, 251, 0.85); margin-top: 3px; }
+
 /* ───────────── Tournament page ───────────── */
 .back-button {
   align-items: center;
@@ -412,6 +445,11 @@ a.fact-card:hover, a.fact-card:focus-visible { background: linear-gradient(135de
 .prose ul, .prose ol { padding-left: 20px; }
 .prose table { border-collapse: collapse; font-size: 14px; width: 100%; }
 .prose th, .prose td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; }
+.prose h2 { color: color-mix(in srgb, var(--zone-color) 55%, white); font-size: clamp(20px, 1.8vw, 26px); line-height: 1.2; margin: 34px 0 12px; }
+.prose h2:first-child { margin-top: 0; }
+.prose table { margin: 0 0 8px; }
+.prose th { color: var(--muted); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+.prose td:last-child:not(:first-child) { font-variant-numeric: tabular-nums; }
 .tournament-pager { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; margin-top: 48px; }
 .tournament-pager a { background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(149, 213, 222, 0.14); border-radius: 12px; color: var(--ink); padding: 10px 14px; text-decoration: none; }
 .tournament-pager a:last-child { text-align: right; }

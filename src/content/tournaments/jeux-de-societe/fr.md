@@ -7,6 +7,8 @@ registered: 0
 days: [sam, dim]
 color: "#ffc51b"
 icon: "🎲"
+image: "/hexes/jeux-de-societe-field.webp"
+imageFront: "/hexes/jeux-de-societe-items.webp"
 openAccess: true
 ---
 

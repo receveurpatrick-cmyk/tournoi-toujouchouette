@@ -12,18 +12,24 @@ interface Props {
 }
 
 const { tournament, lang, x = 50, y = 50, standalone = false } = Astro.props;
-const { title, color, icon, image, days, openAccess } = tournament.data;
+const { title, color, icon, image, imageFront, days, openAccess } = tournament.data;
+const layered = Boolean(image && imageFront);
 const seats = seatInfo(tournament, lang);
 const dayLabel = formatDays(days, lang);
 const Tag = standalone ? 'div' : 'a';
 ---
 
 <Tag
-  class:list={['zone-card', { 'has-art': image, standalone, full: seats.full }]}
+  class:list={['zone-card', { 'has-art': image && !layered, 'has-layers': layered, standalone, full: seats.full }]}
   href={standalone ? undefined : routes.tournament(lang, tournament.id)}
   style={`--x:${x}; --y:${y}; --zone-color:${color};${image ? ` --zone-image:url("${url(image)}");` : ''}`}
   aria-label={standalone ? undefined : `${title} — ${dayLabel} — ${seats.label}`}
 >
+  {
+    layered && (
+      <img class="zone-art-front" src={url(imageFront!)} alt="" aria-hidden="true" decoding="async" />
+    )
+  }
   <span class="zone-card-copy">
     <span class="zone-icon" aria-hidden="true">{icon}</span>
     <strong>{title}</strong>
@@ -38,3 +44,21 @@ const Tag = standalone ? 'div' : 'a';
     }
   </span>
 </Tag>
+
+<script>
+  // Layered artwork: the foreground figures follow the pointer (parallax) for a 3D feel.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (const card of document.querySelectorAll<HTMLElement>('.zone-card.has-layers')) {
+      card.addEventListener('pointermove', e => {
+        if (e.pointerType === 'touch') return;
+        const b = card.getBoundingClientRect();
+        card.style.setProperty('--px', (((e.clientX - b.left) / b.width) * 2 - 1).toFixed(3));
+        card.style.setProperty('--py', (((e.clientY - b.top) / b.height) * 2 - 1).toFixed(3));
+      });
+      card.addEventListener('pointerleave', () => {
+        card.style.setProperty('--px', '0');
+        card.style.setProperty('--py', '0');
+      });
+    }
+  }
+</script>
