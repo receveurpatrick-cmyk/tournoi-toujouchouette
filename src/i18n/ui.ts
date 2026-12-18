@@ -83,11 +83,32 @@ type Dict = {
     seatsApprox: (n: number) => string;
     seatsTotal: (n: number) => string;
     register: string;
+    registerTitle: string;
+    registerCta: (title: string) => string;
+    close: string;
     prev: string;
     next: string;
     others: string;
     notTranslated: string;
     description: (title: string, days: string) => string;
+  };
+  form: {
+    tournament: string;
+    choose: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    phone: string;
+    club: string;
+    faction: string;
+    comment: string;
+    consent: string;
+    submit: string;
+    sending: string;
+    /** `{tournament}` is replaced with the tournament name. */
+    confirmed: string;
+    waitlist: string;
+    error: string;
   };
   mapLabel: string;
 };
@@ -191,11 +212,33 @@ export const ui: Record<Lang, Dict> = {
       seatsApprox: n => `Environ ${n} places de jeu`,
       seatsTotal: n => `Sur ${n} places au total`,
       register: "S'inscrire",
+      registerTitle: 'Inscription au tournoi',
+      registerCta: title => `Envie de participer au tournoi ${title} ?`,
+      close: 'Fermer',
       prev: '← Précédent',
       next: 'Suivant →',
       others: 'Autres tournois',
       notTranslated: '',
       description: (title, days) => `Tournoi ${title} — ${days} — Week-end de tournois 2027 à Préverenges.`,
+    },
+    form: {
+      tournament: 'Tournoi',
+      choose: 'Choisissez un tournoi…',
+      firstName: 'Prénom',
+      lastName: 'Nom',
+      email: 'E-mail',
+      phone: 'Téléphone',
+      club: 'Club / équipe',
+      faction: 'Armée / faction / équipe jouée',
+      comment: 'Commentaire',
+      consent:
+        "J'accepte que mes données soient utilisées par la Ludothèque Toujouchouette pour l'organisation du tournoi.",
+      submit: "S'inscrire",
+      sending: 'Envoi en cours…',
+      confirmed: 'Merci ! Votre inscription au tournoi {tournament} est enregistrée.',
+      waitlist:
+        "Le tournoi {tournament} est complet : vous êtes inscrit·e sur la liste d'attente, nous vous contacterons si une place se libère.",
+      error: "Oups, l'inscription n'a pas pu être envoyée. Réessayez dans un instant ou contactez-nous.",
     },
     mapLabel: 'Tournois du week-end',
   },
@@ -298,11 +341,32 @@ export const ui: Record<Lang, Dict> = {
       seatsApprox: n => `About ${n} play seats`,
       seatsTotal: n => `Out of ${n} seats in total`,
       register: 'Register',
+      registerTitle: 'Tournament registration',
+      registerCta: title => `Want to play in the ${title} tournament?`,
+      close: 'Close',
       prev: '← Previous',
       next: 'Next →',
       others: 'Other tournaments',
       notTranslated: 'This page is not yet available in English — showing the French version.',
       description: (title, days) => `${title} tournament — ${days} — Tournament Weekend 2027 in Préverenges.`,
+    },
+    form: {
+      tournament: 'Tournament',
+      choose: 'Choose a tournament…',
+      firstName: 'First name',
+      lastName: 'Last name',
+      email: 'E-mail',
+      phone: 'Phone',
+      club: 'Club / team',
+      faction: 'Army / faction / team played',
+      comment: 'Comment',
+      consent: 'I agree that the Ludothèque Toujouchouette uses my data to organise the tournament.',
+      submit: 'Register',
+      sending: 'Sending…',
+      confirmed: 'Thank you! Your registration for {tournament} has been recorded.',
+      waitlist:
+        '{tournament} is full: you are on the waiting list, we will get in touch if a seat becomes available.',
+      error: 'Oops, your registration could not be sent. Please try again in a moment or contact us.',
     },
     mapLabel: 'Tournaments of the weekend',
   },

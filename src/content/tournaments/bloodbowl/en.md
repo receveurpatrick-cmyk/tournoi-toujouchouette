@@ -25,7 +25,7 @@
 
 Team creation follows the **World Cup 2027** ruleset: [nafwc.com/rules](https://nafwc.com/rules/). If the final rules have not been published, the latest available version will apply.
 
-Please use [bbtc.pl](https://bbtc.pl) to create and validate your roster, then email it to the organisers.
+Please use [bbtc.pl](https://bbtc.pl) to create and validate your roster. It will be checked when you check in at the event.
 
 ## What to bring
 

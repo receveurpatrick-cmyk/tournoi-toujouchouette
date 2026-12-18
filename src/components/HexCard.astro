@@ -20,7 +20,10 @@ const price = priceLabel(tournament, lang);
 // Not-ready tournaments are greyed out and not clickable (no page is generated for them).
 const linked = !standalone && ready;
 const Tag = linked ? 'a' : 'div';
-const statusLabel = !ready ? ui[lang].comingSoon : seats.full ? ui[lang].seats.full : seats.label;
+const statusLabel = !ready ? ui[lang].comingSoon : seats.texts.hex;
+// Live seat counts from the registrations sheet (src/scripts/live-seats.ts), only for bookable tournaments.
+const live = ready && !openAccess;
+const ariaPrefix = [title, dayLabel, price].filter(Boolean).join(' — ') + ' — ';
 ---
 
 <Tag
@@ -30,8 +33,10 @@ const statusLabel = !ready ? ui[lang].comingSoon : seats.full ? ui[lang].seats.f
   ]}
   href={linked ? routes.tournament(lang, tournament.id) : undefined}
   style={`--x:${x}; --y:${y}; --zone-color:${color};${image ? ` --zone-image:url("${url(image)}");` : ''}`}
-  aria-label={standalone ? undefined : [title, dayLabel, price, statusLabel].filter(Boolean).join(' — ')}
+  aria-label={standalone ? undefined : ariaPrefix + statusLabel}
   aria-disabled={!ready && !standalone ? 'true' : undefined}
+  data-seats={live ? tournament.id : undefined}
+  data-seats-aria={live && !standalone ? ariaPrefix : undefined}
 >
   {
     layered && (
@@ -41,7 +46,7 @@ const statusLabel = !ready ? ui[lang].comingSoon : seats.full ? ui[lang].seats.f
   <span class="zone-card-copy">
     <span class="zone-icon" aria-hidden="true">{icon}</span>
     <strong>{title}</strong>
-    <small class="zone-seats">{statusLabel}</small>
+    <small class="zone-seats" data-seats-text={live ? 'hex' : undefined}>{statusLabel}</small>
     <span class="zone-tags">
       <span class="zone-days">{dayLabel}</span>
       {price && ready && <span class="zone-price">{price}</span>}
@@ -49,7 +54,7 @@ const statusLabel = !ready ? ui[lang].comingSoon : seats.full ? ui[lang].seats.f
     {
       !openAccess && ready && (
         <span class="zone-progress-track" aria-hidden="true">
-          <i style={`width:${seats.percentTaken}%`} />
+          <i data-seats-bar style={`width:${seats.percentTaken}%`} />
         </span>
       )
     }

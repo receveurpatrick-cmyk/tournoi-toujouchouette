@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import HexCard from './HexCard.astro';
+import RegistrationForm from './RegistrationForm.astro';
 import { event, DAY_ORDER } from '../data/event';
 import { formatDays, priceLabel, seatInfo, type Tournament } from '../lib/tournaments';
 import { ui, routes, LANGS, type Lang } from '../i18n/ui';
@@ -20,6 +21,15 @@ const { title, tagline, color, days, openAccess, registrationUrl, price } = tour
 const priceText = priceLabel(tournament, lang);
 const { Content } = await render(tournament.body);
 const seats = seatInfo(tournament, lang);
+// An external link wins (hidden when full). Otherwise the buttons open the registration modal — kept
+// even when full since the form puts people on the waiting list. The href is the no-JS fallback.
+const useModal = !registrationUrl && !!event.registration.endpoint && !openAccess;
+const registerHref = registrationUrl
+  ? seats.full ? undefined : registrationUrl
+  : useModal
+    ? `${routes.home(lang)}?tournoi=${tournament.id}#inscription`
+    : undefined;
+const registerAttrs = registrationUrl ? { target: '_blank', rel: 'noopener' } : { 'data-open-registration': '' };
 const dayLabel = formatDays(days, lang);
 const dayDates = DAY_ORDER.filter(d => days.includes(d)).map(d => t.days[d].date);
 const alternates = Object.fromEntries(LANGS.map(l => [l, routes.tournament(l, tournament.id)])) as Record<Lang, string>;
@@ -51,18 +61,29 @@ const alternates = Object.fromEntries(LANGS.map(l => [l, routes.tournament(l, to
           </div>
           <div class="fact-card">
             <span class="fact-icon" aria-hidden="true">🪑</span>
-            <span>
+            <span data-seats={openAccess ? undefined : tournament.id}>
               <small>{tt.seats}</small>
-              <strong>{openAccess ? t.seats.openShort : seats.full ? t.seats.full : tt.seatsFree(seats.free)}</strong>
-              <span>{openAccess ? tt.seatsApprox(seats.total) : tt.seatsTotal(seats.total)}</span>
+              <strong data-seats-text="fact">{seats.texts.fact}</strong>
+              <span data-seats-text="factTotal">{seats.texts.factTotal}</span>
               {
                 !openAccess && (
                   <span class="seat-track" aria-hidden="true">
-                    <i style={`width:${seats.percentTaken}%`} />
+                    <i data-seats-bar style={`width:${seats.percentTaken}%`} />
                   </span>
                 )
               }
             </span>
+            {
+              registerHref && (
+                <a
+                  class="button primary fact-action"
+                  href={registerHref}
+                  {...registerAttrs}
+                >
+                  {tt.register} <span aria-hidden="true">→</span>
+                </a>
+              )
+            }
           </div>
           {
             priceText && (
@@ -77,20 +98,23 @@ const alternates = Object.fromEntries(LANGS.map(l => [l, routes.tournament(l, to
             )
           }
         </div>
-
-        {
-          registrationUrl && !seats.full && (
-            <a class="button primary" href={registrationUrl} target="_blank" rel="noopener">
-              {tt.register} <span aria-hidden="true">→</span>
-            </a>
-          )
-        }
       </section>
 
       <section class="info-section prose" lang={tournament.fallback ? 'fr' : undefined}>
         {tournament.fallback && <p class="tbd" lang={lang}>{tt.notTranslated}</p>}
         <Content />
       </section>
+
+      {
+        registerHref && (
+          <section class="register-cta">
+            <p>{tt.registerCta(title)}</p>
+            <a class="button primary" href={registerHref} {...registerAttrs}>
+              {tt.register} <span aria-hidden="true">→</span>
+            </a>
+          </section>
+        )
+      }
 
       <nav class="tournament-pager" aria-label={tt.others}>
         <a href={routes.tournament(lang, prev.id)} style={`--zone-color:${prev.data.color}`}>
@@ -108,4 +132,45 @@ const alternates = Object.fromEntries(LANGS.map(l => [l, routes.tournament(l, to
       <HexCard tournament={tournament} lang={lang} standalone />
     </div>
   </section>
+
+  {
+    useModal && (
+      <dialog
+        class="registration-dialog"
+        id="registration-dialog"
+        aria-labelledby="registration-dialog-title"
+        style={`--zone-color:${color}`}
+      >
+        <header>
+          <div>
+            <p class="eyebrow">{tt.registerTitle}</p>
+            <h2 id="registration-dialog-title">{title}</h2>
+            <p class="muted">{dayLabel} · {dayDates.join(', ')} {event.year}</p>
+          </div>
+          <form method="dialog">
+            <button class="dialog-close" aria-label={tt.close}>✕</button>
+          </form>
+        </header>
+        <RegistrationForm lang={lang} fixed={tournament} />
+      </dialog>
+    )
+  }
 </Base>
+
+<script>
+  const dialog = document.getElementById('registration-dialog') as HTMLDialogElement | null;
+  if (dialog) {
+    for (const button of document.querySelectorAll<HTMLAnchorElement>('[data-open-registration]')) {
+      button.addEventListener('click', e => {
+        e.preventDefault();
+        dialog.showModal();
+      });
+    }
+    // Close when clicking the backdrop (outside the dialog box).
+    dialog.addEventListener('click', e => {
+      const r = dialog.getBoundingClientRect();
+      const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      if (!inside && e.target === dialog) dialog.close();
+    });
+  }
+</script>
