@@ -1,0 +1,135 @@
+---
+import { event } from '../data/event';
+import { ui, type Lang } from '../i18n/ui';
+import type { Tournament } from '../lib/tournaments';
+
+interface Props {
+  lang: Lang;
+  /** Tournaments offered in the dropdown (open-access and not-ready ones are filtered out). */
+  tournaments?: Tournament[];
+  /** Register for this tournament only: no dropdown (used in the tournament page modal). */
+  fixed?: Tournament;
+}
+
+const { lang, tournaments = [], fixed } = Astro.props;
+const f = ui[lang].form;
+const options = tournaments.filter(x => x.data.ready && !x.data.openAccess);
+const messages = { confirmed: f.confirmed, waitlist: f.waitlist, error: f.error, sending: f.sending };
+---
+
+<form
+  class="registration-form"
+  data-endpoint={event.registration.endpoint}
+  data-messages={JSON.stringify(messages)}
+  novalidate
+>
+  <input type="hidden" name="lang" value={lang} />
+
+  {
+    fixed ? (
+      <input type="hidden" name="tournament" value={fixed.id} data-name={fixed.data.title} />
+    ) : (
+      <label class="field full">
+        <span>{f.tournament} *</span>
+        <select name="tournament" required>
+          <option value="" disabled selected>{f.choose}</option>
+          {options.map(x => <option value={x.id}>{x.data.title}</option>)}
+        </select>
+      </label>
+    )
+  }
+
+  <label class="field">
+    <span>{f.firstName} *</span>
+    <input name="firstName" autocomplete="given-name" required maxlength="100" autofocus={!!fixed} />
+  </label>
+  <label class="field">
+    <span>{f.lastName} *</span>
+    <input name="lastName" autocomplete="family-name" required maxlength="100" />
+  </label>
+  <label class="field">
+    <span>{f.email} *</span>
+    <input name="email" type="email" autocomplete="email" required maxlength="200" />
+  </label>
+  <label class="field">
+    <span>{f.phone}</span>
+    <input name="phone" type="tel" autocomplete="tel" maxlength="40" />
+  </label>
+  <label class="field">
+    <span>{f.club}</span>
+    <input name="club" maxlength="100" />
+  </label>
+  <label class="field">
+    <span>{f.faction}</span>
+    <input name="faction" maxlength="100" />
+  </label>
+  <label class="field full">
+    <span>{f.comment}</span>
+    <textarea name="comment" rows="3" maxlength="1000"></textarea>
+  </label>
+
+  <!-- Honeypot: hidden from humans, bots fill it in. -->
+  <label class="hp" aria-hidden="true">
+    Website <input name="website" tabindex="-1" autocomplete="off" />
+  </label>
+
+  <label class="consent full">
+    <input type="checkbox" name="consent" required />
+    <span>{f.consent}</span>
+  </label>
+
+  <div class="full form-actions">
+    <button class="button primary" type="submit">{f.submit} <span aria-hidden="true">→</span></button>
+    <p class="form-status" role="status" aria-live="polite"></p>
+  </div>
+</form>
+
+<script>
+  import { initLiveSeats } from '../scripts/live-seats';
+
+  type Messages = Record<'confirmed' | 'waitlist' | 'error' | 'sending', string>;
+
+  for (const form of document.querySelectorAll<HTMLFormElement>('form.registration-form')) {
+    const msg: Messages = JSON.parse(form.dataset.messages!);
+    const status = form.querySelector<HTMLElement>('.form-status')!;
+    const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const select = form.querySelector<HTMLSelectElement>('select[name=tournament]');
+    const fixed = form.querySelector<HTMLInputElement>('input[name=tournament]');
+    const tournamentName = () => fixed?.dataset.name ?? select?.selectedOptions[0]?.textContent ?? '';
+
+    // Preselect the tournament when coming from a tournament page link (?tournoi=<slug>).
+    const wanted = new URLSearchParams(location.search).get('tournoi');
+    if (select && wanted && [...select.options].some(o => o.value === wanted)) select.value = wanted;
+
+    const show = (text: string, kind: 'ok' | 'warn' | 'error' | '') => {
+      status.textContent = text;
+      status.dataset.kind = kind;
+    };
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+
+      button.disabled = true;
+      show(msg.sending, '');
+      try {
+        // A urlencoded body is a "simple" CORS request: no preflight, which Apps Script can't answer.
+        const res = await fetch(form.dataset.endpoint!, {
+          method: 'POST',
+          body: new URLSearchParams(new FormData(form) as unknown as Record<string, string>),
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error);
+        const waitlist = data.status === 'waitlist';
+        show((waitlist ? msg.waitlist : msg.confirmed).replace('{tournament}', tournamentName()), waitlist ? 'warn' : 'ok');
+        form.reset();
+        initLiveSeats(); // refresh the counters with this registration
+      } catch (err) {
+        console.error(err);
+        show(msg.error, 'error');
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+</script>

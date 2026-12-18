@@ -12,7 +12,8 @@ npm run build    # static output in dist/
 
 | What | File |
 | --- | --- |
-| Venue, contact email, logo path, year | `src/data/event.ts` |
+| Venue, contact email, logo path, year, registration form URL | `src/data/event.ts` |
+| Registrations (Google Sheet + Apps Script) | [`google-sheets/README.md`](google-sheets/README.md) |
 | All texts, FR + EN (dates, menu labels, left-panel sections…) | `src/i18n/ui.ts` |
 | Left-panel structure | `src/components/HomePage.astro` |
 | Menu sections | `SECTION_IDS` in `src/data/event.ts` + labels in `src/i18n/ui.ts` + matching `<section id>` in `HomePage.astro` |
@@ -31,13 +32,14 @@ title: "Blood Bowl"
 tagline: "Optional subtitle"
 order: 1            # 1–6 = outer hexes (clockwise from top), 7 = centre hex
 seats: 12
-registered: 0       # update to show free seats
+registered: 0       # free seats = seats − registered; once the registration sheet is wired,
+                    # live counts from the sheet replace both in the browser (see google-sheets/)
 openAccess: false   # true = "Accès libre" (no seat counter)
 days: [sam, dim]    # ven | sam | dim
 color: "#e4572e"
 icon: "🏈"          # shown when there is no artwork
 image: /hexes/bloodbowl.png   # optional hex artwork, put the file in public/hexes/
-registrationUrl: https://…    # optional, shows an "S'inscrire" button
+registrationUrl: https://…    # optional external link; otherwise the button opens the site form
 ```
 
 The markdown body becomes the tournament page content (rules, schedule, etc.).

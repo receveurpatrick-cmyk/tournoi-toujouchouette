@@ -36,7 +36,7 @@ price: 20
 
 La création des équipes suit le règlement de la **Coupe du monde 2027** : [nafwc.com/rules](https://nafwc.com/rules/). Si le règlement final n'est pas encore publié, la dernière version disponible s'applique.
 
-Créez et validez votre roster sur [bbtc.pl](https://bbtc.pl), puis envoyez-le par e-mail à l'organisation.
+Créez et validez votre roster sur [bbtc.pl](https://bbtc.pl). Il sera vérifié lors de votre enregistrement à l'accueil, le jour du tournoi.
 
 ## À apporter
 

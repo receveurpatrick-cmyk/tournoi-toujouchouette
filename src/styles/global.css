@@ -607,3 +607,89 @@ a.fact-card:hover, a.fact-card:focus-visible { background: linear-gradient(135de
 @media (max-width: 720px) {
   .lang-switch a { padding: 7px 7px; }
 }
+
+/* ───────────── Registration form ───────────── */
+.registration-form { display: grid; gap: 12px 14px; grid-template-columns: 1fr 1fr; margin-top: 20px; }
+.registration-form .full { grid-column: 1 / -1; }
+.registration-form .field { display: grid; gap: 5px; }
+.registration-form .field > span { color: var(--accent); font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+.registration-form input:not([type=checkbox]), .registration-form select, .registration-form textarea {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(149, 213, 222, 0.22);
+  border-radius: 10px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  padding: 9px 12px;
+  width: 100%;
+}
+.registration-form select option { background: var(--panel); }
+.registration-form textarea { resize: vertical; }
+.registration-form :is(input, select, textarea):focus-visible { border-color: var(--accent); outline: 2px solid color-mix(in srgb, var(--accent) 35%, transparent); outline-offset: 1px; }
+.registration-form .consent { align-items: start; color: #c9d8de; display: flex; font-size: 13px; gap: 10px; line-height: 1.5; }
+.registration-form .consent input { accent-color: var(--accent); margin-top: 3px; }
+.registration-form .hp { height: 1px; left: -9999px; overflow: hidden; position: absolute; width: 1px; }
+.registration-form .form-actions .button.primary { margin-top: 4px; }
+.registration-form .button:disabled { cursor: wait; opacity: 0.6; }
+.form-status:empty { display: none; }
+.form-status { border-radius: 10px; font-size: 14px !important; margin: 12px 0 0; padding: 10px 14px; }
+.form-status[data-kind='ok'] { background: rgba(103, 225, 150, 0.1); border: 1px solid rgba(103, 225, 150, 0.4); }
+.form-status[data-kind='warn'] { background: rgba(255, 199, 44, 0.08); border: 1px solid rgba(255, 199, 44, 0.4); }
+.form-status[data-kind='error'] { background: rgba(255, 90, 95, 0.1); border: 1px solid rgba(255, 90, 95, 0.45); }
+@media (max-width: 560px) { .registration-form { grid-template-columns: 1fr; } }
+.fact-card .button.fact-action { margin: 0; white-space: nowrap; }
+@media (max-width: 420px) {
+  .fact-card:has(.fact-action) { grid-template-columns: 44px minmax(0, 1fr); }
+  .fact-card .button.fact-action { grid-column: 2; justify-self: start; }
+}
+
+/* ───────────── Tournament page: bottom CTA + registration modal ───────────── */
+.register-cta {
+  align-items: center;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--zone-color) 14%, transparent), rgba(4, 22, 31, 0.9));
+  border: 1px solid color-mix(in srgb, var(--zone-color) 45%, transparent);
+  border-radius: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  justify-content: space-between;
+  margin-top: 48px;
+  padding: 16px 18px;
+}
+.register-cta p { color: var(--ink) !important; font-size: 16px !important; font-weight: 700; margin: 0; }
+.register-cta .button.primary { margin: 0; }
+
+.registration-dialog {
+  background: linear-gradient(180deg, var(--panel-strong), var(--bg));
+  border: 1px solid color-mix(in srgb, var(--zone-color) 50%, transparent);
+  border-radius: 18px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  color: var(--ink);
+  max-height: calc(100dvh - 32px);
+  max-width: min(640px, calc(100vw - 24px));
+  overflow-y: auto;
+  padding: 22px 24px 24px;
+  width: 100%;
+}
+.registration-dialog::backdrop { backdrop-filter: blur(4px); background: rgba(2, 10, 15, 0.7); }
+.registration-dialog[open] { animation: dialog-in 0.18s ease-out; }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(12px) scale(0.98); } }
+.registration-dialog header { align-items: start; display: flex; gap: 16px; justify-content: space-between; }
+.registration-dialog .eyebrow { color: color-mix(in srgb, var(--zone-color) 60%, white); }
+.registration-dialog h2 { font-size: clamp(24px, 3vw, 32px); letter-spacing: -0.02em; line-height: 1.1; margin: 0 0 4px; }
+.registration-dialog header p.muted { font-size: 13px; margin: 0; }
+.registration-dialog .registration-form { margin-top: 18px; }
+.registration-dialog .registration-form .field > span { color: color-mix(in srgb, var(--zone-color) 60%, white); }
+.registration-dialog .registration-form .button.primary { background: var(--zone-color); }
+.registration-dialog .consent, .registration-dialog .form-status { color: #c9d8de; }
+.dialog-close {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(174, 222, 229, 0.25);
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 15px;
+  height: 36px;
+  width: 36px;
+}
+.dialog-close:hover { border-color: var(--zone-color); }
+@media (prefers-reduced-motion: reduce) { .registration-dialog[open] { animation: none; } }

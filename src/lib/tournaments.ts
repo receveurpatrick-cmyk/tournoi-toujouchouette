@@ -1,6 +1,7 @@
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import { DAY_ORDER, type DayKey } from '../data/event';
 import { ui, type Lang } from '../i18n/ui';
+import { seatInfo as seatsFor } from './seats';
 
 type Base = CollectionEntry<'tournaments'>;
 
@@ -42,16 +43,7 @@ export function formatDays(days: readonly DayKey[], lang: Lang): string {
 }
 
 export function seatInfo(t: Tournament, lang: Lang) {
-  const { seats, registered, openAccess } = t.data;
-  const s = ui[lang].seats;
-  const free = Math.max(0, seats - registered);
-  return {
-    free,
-    total: seats,
-    percentTaken: Math.min(100, Math.round((registered / seats) * 100)),
-    full: !openAccess && free === 0,
-    label: openAccess ? s.openAccess(seats) : s.free(free, seats),
-  };
+  return seatsFor(t.data, lang);
 }
 
 /** "50 CHF", "Gratuit", or undefined while the price is not announced. */

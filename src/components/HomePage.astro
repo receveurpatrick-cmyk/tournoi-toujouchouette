@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Constellation from './Constellation.astro';
+import RegistrationForm from './RegistrationForm.astro';
 import { event, DAY_ORDER } from '../data/event';
 import { getTournaments, formatDays, priceLabel, seatInfo } from '../lib/tournaments';
 import { ui, routes, LANGS, type Lang } from '../i18n/ui';
@@ -66,6 +67,14 @@ const alternates = Object.fromEntries(LANGS.map(l => [l, routes.home(l)])) as Re
             <span class="fact-count">{tournaments.length}</span>
           </a>
         </div>
+
+        {
+          event.registration.endpoint && (
+            <a class="button primary" href="#inscription">
+              {t.tournament.register} <span aria-hidden="true">→</span>
+            </a>
+          )
+        }
       </section>
 
       <!-- Infos pratiques -->
@@ -149,14 +158,12 @@ const alternates = Object.fromEntries(LANGS.map(l => [l, routes.home(l)])) as Re
                         {price && x.data.ready && <> · <b class="tournament-price">{price}</b></>}
                       </span>
                     </span>
-                    <span class:list={['tournament-seats', { full: s.full }]}>
-                      {!x.data.ready
-                        ? t.comingSoon
-                        : x.data.openAccess
-                          ? t.seats.openShort
-                          : s.full
-                            ? t.seats.full
-                            : `${s.free} / ${s.total}`}
+                    <span
+                      class:list={['tournament-seats', { full: s.full }]}
+                      data-seats={x.data.ready && !x.data.openAccess ? x.id : undefined}
+                      data-seats-text={x.data.ready ? 'row' : undefined}
+                    >
+                      {x.data.ready ? s.texts.row : t.comingSoon}
                     </span>
                   </Row>
                 </li>
@@ -210,7 +217,13 @@ const alternates = Object.fromEntries(LANGS.map(l => [l, routes.home(l)])) as Re
         <p class="eyebrow">{t.sections.inscription}</p>
         <h2>{h.registrationTitle}</h2>
         <p>{h.registrationText}</p>
-        <p class="tbd">{h.registrationTbd}</p>
+        {
+          event.registration.endpoint ? (
+            <RegistrationForm lang={lang} tournaments={tournaments} />
+          ) : (
+            <p class="tbd">{h.registrationTbd}</p>
+          )
+        }
       </section>
 
       <!-- Contact -->

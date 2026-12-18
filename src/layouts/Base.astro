@@ -45,8 +45,10 @@ const {
     </main>
     <script>
       import { createStarfield } from '../scripts/starfield';
+      import { initLiveSeats } from '../scripts/live-seats';
       const canvas = document.getElementById('starfield');
       if (canvas instanceof HTMLCanvasElement) createStarfield(canvas);
+      initLiveSeats();
     </script>
   </body>
 </html>
