@@ -53,3 +53,10 @@ export function seatInfo(t: Tournament, lang: Lang) {
     label: openAccess ? s.openAccess(seats) : s.free(free, seats),
   };
 }
+
+/** "50 CHF", "Gratuit", or undefined while the price is not announced. */
+export function priceLabel(t: Tournament, lang: Lang): string | undefined {
+  const { price } = t.data;
+  if (price === undefined) return undefined;
+  return price === 0 ? ui[lang].price.free : ui[lang].price.amount(price);
+}

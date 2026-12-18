@@ -9,6 +9,7 @@ icon: "🏈"
 image: "/hexes/bloodbowl-field.webp"
 imageFront: "/hexes/bloodbowl-figures.webp"
 openAccess: false
+price: 20
 ---
 
 ## Programme (samedi)

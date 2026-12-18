@@ -7,6 +7,7 @@ days: [sam, dim]
 color: "#c9a227"
 icon: "🪖"
 openAccess: false
+ready: false
 ---
 
 Le règlement et les informations détaillées de ce tournoi seront bientôt disponibles.

@@ -3,7 +3,7 @@ import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import HexCard from './HexCard.astro';
 import { event, DAY_ORDER } from '../data/event';
-import { formatDays, seatInfo, type Tournament } from '../lib/tournaments';
+import { formatDays, priceLabel, seatInfo, type Tournament } from '../lib/tournaments';
 import { ui, routes, LANGS, type Lang } from '../i18n/ui';
 
 interface Props {
@@ -16,7 +16,8 @@ interface Props {
 const { lang, tournament, prev, next } = Astro.props;
 const t = ui[lang];
 const tt = t.tournament;
-const { title, tagline, color, days, openAccess, registrationUrl } = tournament.data;
+const { title, tagline, color, days, openAccess, registrationUrl, price } = tournament.data;
+const priceText = priceLabel(tournament, lang);
 const { Content } = await render(tournament.body);
 const seats = seatInfo(tournament, lang);
 const dayLabel = formatDays(days, lang);
@@ -63,6 +64,18 @@ const alternates = Object.fromEntries(LANGS.map(l => [l, routes.tournament(l, to
               }
             </span>
           </div>
+          {
+            priceText && (
+              <div class="fact-card fact-price">
+                <span class="fact-icon" aria-hidden="true">💰</span>
+                <span>
+                  <small>{t.price.label}</small>
+                  <strong>{priceText}</strong>
+                  <span>{price === 0 ? t.price.freeDetail : t.price.onSite}</span>
+                </span>
+              </div>
+            )
+          }
         </div>
 
         {

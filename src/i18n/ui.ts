@@ -23,6 +23,14 @@ type Dict = {
     full: string;
     openShort: string;
   };
+  price: {
+    label: string;
+    amount: (chf: number) => string;
+    free: string;
+    onSite: string;
+    freeDetail: string;
+  };
+  comingSoon: string;
   home: {
     eyebrow: string;
     intro: string;
@@ -118,6 +126,14 @@ export const ui: Record<Lang, Dict> = {
       full: 'Complet',
       openShort: 'Accès libre',
     },
+    price: {
+      label: 'Prix',
+      amount: n => `${n} CHF`,
+      free: 'Gratuit',
+      onSite: 'À régler sur place · modalités à venir',
+      freeDetail: "Aucun frais d'entrée",
+    },
+    comingSoon: 'Bientôt disponible',
     home: {
       eyebrow: 'La Ludothèque Toujouchouette présente',
       intro:
@@ -217,6 +233,14 @@ export const ui: Record<Lang, Dict> = {
       full: 'Full',
       openShort: 'Free access',
     },
+    price: {
+      label: 'Price',
+      amount: n => `CHF ${n}`,
+      free: 'Free',
+      onSite: 'Paid on site · payment details to follow',
+      freeDetail: 'No entry fee',
+    },
+    comingSoon: 'Coming soon',
     home: {
       eyebrow: 'Ludothèque Toujouchouette presents',
       intro:
