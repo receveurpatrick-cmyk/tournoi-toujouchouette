@@ -5,7 +5,8 @@
  * then deploy it as a web app (see google-sheets/README.md).
  *
  * The spreadsheet needs two tabs (the template inscriptions.xlsx already has them):
- *  - "Tournois":     Slug | Tournoi | Places | …   (one row per tournament with registration)
+ *  - "Tournois":     Slug | Tournoi | Places | Confirmés | Liste d'attente | Places libres | E-mail organisateur
+ *                    (one row per tournament with registration)
  *  - "Inscriptions": one row per registration, filled by this script.
  */
 
@@ -15,8 +16,13 @@ const SHEET_TOURNAMENTS = 'Tournois';
 const STATUS_CONFIRMED = 'Confirmé';
 const STATUS_WAITLIST = "Liste d'attente";
 
-/** Optional: an address that receives an e-mail for every new registration (leave '' to disable). */
+/** Optional: an address that receives an e-mail for every new registration, all tournaments (leave '' to disable). */
 const NOTIFY_EMAIL = '';
+/**
+ * Per-tournament organisers: column G ("E-mail organisateur") of the "Tournois" tab. Each address there
+ * receives an e-mail for every registration to that tournament (several addresses: separate with commas).
+ */
+const ORGANISER_EMAIL_COLUMN = 7;
 
 /** Send the participant an automatic confirmation e-mail (texts in ACK_TEXT below). */
 const SEND_ACKNOWLEDGEMENT = true;
@@ -105,18 +111,48 @@ function doPost(e) {
     console.error('Acknowledgement e-mail failed', err);
   }
   try {
-    if (NOTIFY_EMAIL) {
-      MailApp.sendEmail(
-        NOTIFY_EMAIL,
-        `[Inscription] ${tournament.name} – ${p.firstName} ${p.lastName} (${status})`,
-        FIELDS.map(f => `${f}: ${p[f] || ''}`).join('\n') + `\n\n${ss.getUrl()}`,
-      );
-    }
+    notifyOrganisers(p, tournament, status, ss.getUrl());
   } catch (err) {
     console.error('Organiser notification failed', err);
   }
 
   return json({ ok: true, status: waitlist ? 'waitlist' : 'confirmed' });
+}
+
+const NOTIFY_LABELS = {
+  firstName: 'Prénom',
+  lastName: 'Nom',
+  email: 'E-mail',
+  phone: 'Téléphone',
+  club: 'Club / équipe',
+  faction: 'Armée / faction',
+  comment: 'Commentaire',
+  lang: 'Langue',
+};
+
+/** "New registration" e-mail to NOTIFY_EMAIL and to the tournament's organiser(s). Replying answers the participant. */
+function notifyOrganisers(p, tournament, status, sheetUrl) {
+  const to = [NOTIFY_EMAIL, ...tournament.organisers]
+    .map(a => String(a || '').trim().toLowerCase())
+    .filter((a, i, all) => a && all.indexOf(a) === i);
+  if (!to.length) return;
+
+  const body = [
+    `Nouvelle inscription au tournoi ${tournament.name} (${status}).`,
+    '',
+    ...FIELDS.map(f => `${NOTIFY_LABELS[f] || f} : ${String(p[f] || '').trim()}`),
+    '',
+    'Répondez à cet e-mail pour écrire directement au participant.',
+    `Toutes les inscriptions : ${sheetUrl}`,
+  ].join('\n');
+
+  MailApp.sendEmail({
+    to: to.join(','),
+    subject: `[Inscription] ${tournament.name} – ${String(p.firstName).trim()} ${String(p.lastName).trim()} (${status})`,
+    body,
+    name: SENDER_NAME,
+    replyTo: String(p.email).trim(),
+  });
 }
 
 /** Automatic "registration received and confirmed" (or "on the waiting list") e-mail, in the language of the form. */
@@ -176,13 +212,18 @@ function doGet() {
   return ContentService.createTextOutput(body).setMimeType(ContentService.MimeType.JSON);
 }
 
-/** { slug: { slug, name, seats } } from the "Tournois" tab. */
+/** { slug: { slug, name, seats, organisers } } from the "Tournois" tab. */
 function readTournaments(ss) {
   const rows = ss.getSheetByName(SHEET_TOURNAMENTS).getDataRange().getValues().slice(1);
   const out = {};
-  for (const [slug, name, seats] of rows) {
+  for (const row of rows) {
+    const [slug, name, seats] = row;
     const s = String(slug).trim();
-    if (s) out[s] = { slug: s, name: String(name || s), seats: Number(seats) || 0 };
+    if (!s) continue;
+    const organisers = String(row[ORGANISER_EMAIL_COLUMN - 1] || '')
+      .split(/[,;\s]+/)
+      .filter(a => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a));
+    out[s] = { slug: s, name: String(name || s), seats: Number(seats) || 0, organisers };
   }
   return out;
 }

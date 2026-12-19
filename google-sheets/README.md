@@ -15,6 +15,9 @@ web app, which appends a row to a Google Sheet. No server, no API key in the web
 2. **Check the `Tournois` tab.** One row per tournament taking registrations. The `Slug` column
    must match the tournament folder name in `src/content/tournaments/` (e.g. `bloodbowl`).
    `Places` is the number of seats; once full, new registrations go to the waiting list.
+   `E-mail organisateur` (column G, optional): the person in charge of that tournament gets an e-mail
+   for every registration to it (several addresses: separate with commas). Replying to that e-mail
+   writes straight to the participant.
 3. **Add the script.** *Extensions › Apps Script*, replace the content of `Code.gs` with
    [`Code.gs`](./Code.gs), save. Settings at the top of the file:
    - `SEND_ACKNOWLEDGEMENT` (on by default): sends each participant an automatic confirmation,
@@ -23,7 +26,8 @@ web app, which appends a row to a Google Sheet. No server, no API key in the web
      Edit the wording in `ACK_TEXT`.
    - `SENDER_NAME` / `REPLY_TO`: the name shown as sender, and where replies go. The e-mail itself is
      sent from the Google account that deploys the script.
-   - `NOTIFY_EMAIL`: optional, an organiser address that receives a copy of every registration.
+   - `NOTIFY_EMAIL`: optional, an address that receives a copy of every registration, all tournaments
+     included (on top of the per-tournament `E-mail organisateur`).
 4. **Deploy.** *Deploy › New deployment* → type **Web app**:
    - *Execute as*: **Me**
    - *Who has access*: **Anyone**
@@ -63,3 +67,9 @@ web app, which appends a row to a Google Sheet. No server, no API key in the web
 After editing the script in Apps Script, use *Deploy › Manage deployments › ✏️ Edit › Version: New
 version › Deploy*. This keeps the same URL. (*New deployment* would create a new URL that you'd have
 to paste into `event.ts` again.)
+
+## Already using the sheet?
+
+If your Google Sheet was created from an older template, add the header **E-mail organisateur** in
+cell **G1** of the `Tournois` tab and fill in the addresses (e.g. `tournoijomini@gmail.com` on the
+`bataille-empire` row), then update the script as above.
