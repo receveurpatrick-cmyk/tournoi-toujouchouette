@@ -119,7 +119,7 @@ export const ui: Record<Lang, Dict> = {
     langName: 'Français',
     organizer: 'Ludothèque Toujouchouette',
     organizerShort: 'Toujouchouette',
-    eventName: 'Week-end de tournois',
+    eventName: 'Week-end jeux & tournois',
     startLabel: 'Vendredi 30 avril',
     startTime: '17h00',
     endLabel: 'Dimanche 2 mai',
@@ -200,7 +200,7 @@ export const ui: Record<Lang, Dict> = {
       contactText: "L'événement est organisé par la",
       contactTbd: 'Adresse de contact à venir.',
       description:
-        'Week-end de tournois organisé par la Ludothèque Toujouchouette à Préverenges, du vendredi 30 avril au dimanche 2 mai 2027.',
+        'Week-end jeux & tournois organisé par la Ludothèque Toujouchouette à Préverenges, du vendredi 30 avril au dimanche 2 mai 2027.',
     },
     tournament: {
       allTournaments: 'Tous les tournois',
@@ -219,7 +219,7 @@ export const ui: Record<Lang, Dict> = {
       next: 'Suivant →',
       others: 'Autres tournois',
       notTranslated: '',
-      description: (title, days) => `Tournoi ${title} — ${days} — Week-end de tournois 2027 à Préverenges.`,
+      description: (title, days) => `Tournoi ${title} — ${days} — Week-end jeux & tournois 2027 à Préverenges.`,
     },
     form: {
       tournament: 'Tournoi',
@@ -248,7 +248,7 @@ export const ui: Record<Lang, Dict> = {
     langName: 'English',
     organizer: 'Ludothèque Toujouchouette',
     organizerShort: 'Toujouchouette',
-    eventName: 'Tournament Weekend',
+    eventName: 'Games & Tournament Weekend',
     startLabel: 'Friday 30 April',
     startTime: '5 pm',
     endLabel: 'Sunday 2 May',
@@ -329,7 +329,7 @@ export const ui: Record<Lang, Dict> = {
       contactText: 'The event is organised by the',
       contactTbd: 'Contact address coming soon.',
       description:
-        'Tournament weekend organised by the Ludothèque Toujouchouette in Préverenges, Switzerland, from Friday 30 April to Sunday 2 May 2027.',
+        'Games and tournament weekend organised by the Ludothèque Toujouchouette in Préverenges, Switzerland, from Friday 30 April to Sunday 2 May 2027.',
     },
     tournament: {
       allTournaments: 'All tournaments',
@@ -348,7 +348,7 @@ export const ui: Record<Lang, Dict> = {
       next: 'Next →',
       others: 'Other tournaments',
       notTranslated: 'This page is not yet available in English — showing the French version.',
-      description: (title, days) => `${title} tournament — ${days} — Tournament Weekend 2027 in Préverenges.`,
+      description: (title, days) => `${title} tournament — ${days} — Games & Tournament Weekend 2027 in Préverenges.`,
     },
     form: {
       tournament: 'Tournament',

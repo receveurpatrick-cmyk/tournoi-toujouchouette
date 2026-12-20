@@ -1,4 +1,4 @@
-# Week-end de tournois · Ludothèque Toujouchouette
+# Week-end jeux & tournois · Ludothèque Toujouchouette
 
 Astro site for the tournament weekend (30 avril – 2 mai 2027, Préverenges).
 
