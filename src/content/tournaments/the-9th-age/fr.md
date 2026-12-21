@@ -2,7 +2,7 @@
 title: "The 9th Age"
 tagline: "Tournoi individuel en 4 parties · règles ETC"
 order: 2
-seats: 30
+seats: 20
 registered: 0
 days: [sam, dim]
 color: "#8062a8"
