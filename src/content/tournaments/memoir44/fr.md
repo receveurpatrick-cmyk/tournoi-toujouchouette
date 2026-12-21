@@ -1,9 +1,9 @@
 ---
 title: "Memoir '44"
 order: 3
-seats: 16
+seats: 8
 registered: 0
-days: [sam]
+days: [dim]
 color: "#93a832"
 icon: "🎖️"
 openAccess: false
